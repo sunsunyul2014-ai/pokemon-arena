@@ -2525,6 +2525,18 @@
             const dist = Math.abs(dx * Math.cos(this.angle) + dy * Math.sin(this.angle));
             return Math.abs(along) <= this.halfLen && dist <= 22;
         }
+        blocksSegment(x1, y1, x2, y2) {
+            const perp = this.angle + Math.PI / 2;
+            const wx1 = this.x - Math.cos(perp) * this.halfLen;
+            const wy1 = this.y - Math.sin(perp) * this.halfLen;
+            const wx2 = this.x + Math.cos(perp) * this.halfLen;
+            const wy2 = this.y + Math.sin(perp) * this.halfLen;
+            const denom = (x1 - x2) * (wy1 - wy2) - (y1 - y2) * (wx1 - wx2);
+            if (Math.abs(denom) < 1e-6) return false;
+            const t = ((x1 - wx1) * (wy1 - wy2) - (y1 - wy1) * (wx1 - wx2)) / denom;
+            const u = -((x1 - x2) * (y1 - wy1) - (y1 - y2) * (x1 - wx1)) / denom;
+            return t >= 0 && t <= 1 && u >= 0 && u <= 1;
+        }
         draw(ctx) {
             const perp = this.angle + Math.PI / 2;
             const x1 = this.x - Math.cos(perp) * this.halfLen;
@@ -4061,6 +4073,16 @@
         }
 
         takeDamage(dmg, attacker, isCrit = false, kbX = 0, kbY = 0, isHazard = false) {
+            if (attacker && attacker !== this && !isHazard) {
+                for (const gf of groundEffects) {
+                    if (gf.isReflectWall && gf.owner !== attacker && gf.blocksSegment(attacker.x, attacker.y, this.x, this.y)) {
+                        for (let i = 0; i < 6; i++) {
+                            particles.push(new Particle((attacker.x + this.x) / 2, (attacker.y + this.y) / 2, (Math.random() - 0.5) * 6, (Math.random() - 0.5) * 6, '#80deea', 4, 14, 'spark'));
+                        }
+                        return;
+                    }
+                }
+            }
             if (!this.isAlive) return;
             this.hp = Math.max(0, this.hp - dmg);
             damageTexts.push(new DamageText(this.x, this.y, `-${Math.round(dmg)}`, isCrit ? '#ff1744' : '#b2ff59', isCrit));
@@ -7258,6 +7280,16 @@
         }
 
         takeDamage(dmg, attacker, isCrit = false, kbX = 0, kbY = 0, isHazard = false) {
+            if (attacker && attacker !== this && !isHazard) {
+                for (const gf of groundEffects) {
+                    if (gf.isReflectWall && gf.owner !== attacker && gf.blocksSegment(attacker.x, attacker.y, this.x, this.y)) {
+                        for (let i = 0; i < 6; i++) {
+                            particles.push(new Particle((attacker.x + this.x) / 2, (attacker.y + this.y) / 2, (Math.random() - 0.5) * 6, (Math.random() - 0.5) * 6, '#80deea', 4, 14, 'spark'));
+                        }
+                        return;
+                    }
+                }
+            }
             if (this.invincibleTimer > 0) return;
 
             // 번치코 인파이트 패널티: 5초간 받는 피해 1.5배
