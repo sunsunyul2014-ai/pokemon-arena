@@ -2503,11 +2503,17 @@
                 const dy = tgt.y - this.y;
                 const along = dx * Math.cos(perp) + dy * Math.sin(perp);
                 const signedDist = dx * cosA + dy * sinA;
-                const minDist = (tgt.radius || 25) + 12;
-                if (Math.abs(along) <= this.halfLen + (tgt.radius || 25) * 0.5 && Math.abs(signedDist) < minDist) {
-                    const push = (signedDist >= 0 ? 1 : -1) * (minDist - Math.abs(signedDist));
+                const minDist = (tgt.radius || 25) + 16;
+                if (Math.abs(along) <= this.halfLen + (tgt.radius || 25) * 0.6 && Math.abs(signedDist) < minDist) {
+                    const sign = (signedDist >= 0 ? 1 : -1);
+                    const push = sign * (minDist - Math.abs(signedDist));
                     tgt.x += cosA * push;
                     tgt.y += sinA * push;
+                    const vDot = (tgt.vx || 0) * cosA + (tgt.vy || 0) * sinA;
+                    if (vDot * sign < 0) {
+                        tgt.vx -= cosA * vDot;
+                        tgt.vy -= sinA * vDot;
+                    }
                 }
             }
         }
@@ -7146,7 +7152,7 @@
                     // R: 사이코키네시스 (주변 모든 적 속박 후 위로 띄우고 내려찍기)
                     this.cooldowns.r = this.maxCooldowns.r;
                     this.attackMotionTimer = 18;
-                    const psyRadius = 450;
+                    const psyRadius = 650;
                     const targets = [opponent, ...scytherClones.filter(c => c.owner !== this && c.isAlive)];
                     const caught = [];
                     for (let i = 0; i < 36; i++) {
