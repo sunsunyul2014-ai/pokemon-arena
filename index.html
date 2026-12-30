@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ko">
 <head>
     <meta charset="UTF-8">
@@ -2491,8 +2491,25 @@
             this.maxDuration = duration;
             this.halfLen = halfLen;
         }
-        update() {
+        update(arenaTargets) {
             this.duration--;
+            if (!arenaTargets) return;
+            const perp = this.angle + Math.PI / 2;
+            const cosA = Math.cos(this.angle);
+            const sinA = Math.sin(this.angle);
+            for (const tgt of arenaTargets) {
+                if (!tgt || !tgt.isAlive) continue;
+                const dx = tgt.x - this.x;
+                const dy = tgt.y - this.y;
+                const along = dx * Math.cos(perp) + dy * Math.sin(perp);
+                const signedDist = dx * cosA + dy * sinA;
+                const minDist = (tgt.radius || 25) + 12;
+                if (Math.abs(along) <= this.halfLen + (tgt.radius || 25) * 0.5 && Math.abs(signedDist) < minDist) {
+                    const push = (signedDist >= 0 ? 1 : -1) * (minDist - Math.abs(signedDist));
+                    tgt.x += cosA * push;
+                    tgt.y += sinA * push;
+                }
+            }
         }
         blocksPoint(px, py) {
             const perp = this.angle + Math.PI / 2;
@@ -7129,9 +7146,13 @@
                     // R: 사이코키네시스 (주변 모든 적 속박 후 위로 띄우고 내려찍기)
                     this.cooldowns.r = this.maxCooldowns.r;
                     this.attackMotionTimer = 18;
-                    const psyRadius = 260;
+                    const psyRadius = 450;
                     const targets = [opponent, ...scytherClones.filter(c => c.owner !== this && c.isAlive)];
                     const caught = [];
+                    for (let i = 0; i < 36; i++) {
+                        const a = (i / 36) * Math.PI * 2;
+                        particles.push(new Particle(this.x + Math.cos(a) * psyRadius, this.y + Math.sin(a) * psyRadius, -Math.cos(a) * 4, -Math.sin(a) * 4, '#ce93d8', 9, 24, 'spark'));
+                    }
                     for (const tgt of targets) {
                         if (!tgt || !tgt.isAlive) continue;
                         if (Math.hypot(tgt.x - this.x, tgt.y - this.y) <= psyRadius + tgt.radius) {
@@ -7157,6 +7178,27 @@
                     this.trickHomingTimer = 360; // 6초간 트릭 유도 활성화
                     const coneRange = 360;
                     const halfCone = (50 * Math.PI) / 180; // 전방 100도 (±50도)
+                    const gleamX = this.x;
+                    const gleamY = this.y;
+                    const gleamAim = this.aimAngle;
+                    groundEffects.push({
+                        x: gleamX, y: gleamY, duration: 22, maxDuration: 22,
+                        update() { this.duration--; },
+                        draw(ctx) {
+                            const alpha = Math.max(0, this.duration / this.maxDuration);
+                            ctx.save();
+                            ctx.fillStyle = `rgba(244, 143, 177, ${0.38 * alpha})`;
+                            ctx.strokeStyle = `rgba(255, 255, 255, ${0.85 * alpha})`;
+                            ctx.lineWidth = 4;
+                            ctx.beginPath();
+                            ctx.moveTo(gleamX, gleamY);
+                            ctx.arc(gleamX, gleamY, coneRange, gleamAim - halfCone, gleamAim + halfCone);
+                            ctx.closePath();
+                            ctx.fill();
+                            ctx.stroke();
+                            ctx.restore();
+                        }
+                    });
                     const targets = [opponent, ...scytherClones.filter(c => c.owner !== this && c.isAlive)];
                     for (const tgt of targets) {
                         if (!tgt || !tgt.isAlive) continue;
