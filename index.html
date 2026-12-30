@@ -2307,7 +2307,6 @@
                     ctx.lineTo(Math.cos(a) * d.radius, Math.sin(a) * d.radius);
                     ctx.stroke();
                 }
-                }
             } else if (d.type === 'skid') {
                 ctx.fillStyle = 'rgba(20, 15, 10, 0.55)';
                 ctx.fillRect(-d.radius, -4, d.radius * 2, 8);
@@ -2336,7 +2335,6 @@
                     ctx.lineTo(Math.cos(a) * d.radius * 0.5, Math.sin(a) * d.radius * 0.5);
                     ctx.lineTo(Math.cos(a + 0.3) * d.radius * 0.9, Math.sin(a + 0.3) * d.radius * 0.9);
                     ctx.stroke();
-                }
                 }
             }
 
@@ -2629,7 +2627,6 @@
                     ctx.arc(Math.cos(ang) * r, Math.sin(ang) * r * 0.5 + offY, 7 - ring, 0, Math.PI * 2);
                     ctx.fill();
                     ctx.stroke();
-                }
                 }
             }
             if (Math.random() < 0.6) {
@@ -3682,7 +3679,6 @@
                     }
                     ctx.stroke();
                 }
-                }
 
                 ctx.strokeStyle = '#00e5ff';
                 ctx.lineWidth = 1.8;
@@ -3692,7 +3688,6 @@
                     ctx.moveTo(0, 0);
                     ctx.lineTo(Math.cos(a) * this.radius, Math.sin(a) * this.radius);
                     ctx.stroke();
-                }
                 }
 
             } else if (this.type === 'thunder_slow_orb' || this.type === 'thunder_orb') {
