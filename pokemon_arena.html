@@ -7296,8 +7296,8 @@
             // 1. 꼬리부터 머리까지 연결되는 불룩하게 솟아오른 거대한 흙더미(Raised Earth Mound) 융기 궤적
             for (let i = this.segments.length - 1; i >= 1; i--) {
                 const seg = this.segments[i];
-                const rW = seg.radius * 1.75;
-                const rH = seg.radius * 1.15;
+                const rW = seg.radius * 1.35;
+                const rH = seg.radius * 0.85;
 
                 // (1) 지면 그림자
                 ctx.fillStyle = 'rgba(38, 24, 18, 0.45)';
@@ -7347,47 +7347,13 @@
             ctx.strokeStyle = '#271c19';
             ctx.lineWidth = 4;
             ctx.beginPath();
-            ctx.ellipse(0, 0, 70, 46, 0, 0, Math.PI * 2);
+            ctx.ellipse(0, 0, 50, 32, 0, 0, Math.PI * 2);
             ctx.fill();
             ctx.stroke();
 
             ctx.fillStyle = '#6d4c41';
             ctx.beginPath();
             ctx.ellipse(4, -4, 42, 24, 0, 0, Math.PI * 2);
-            ctx.fill();
-
-            // 지면을 가르며 튀어나온 날카로운 암석 뿔 선단 (흙먼지를 뚫고 전진)
-            ctx.fillStyle = '#78909c';
-            ctx.strokeStyle = '#263238';
-            ctx.lineWidth = 3.8;
-            ctx.beginPath();
-            ctx.moveTo(34, 0); // 뿔 선단
-            ctx.lineTo(-8, -24);
-            ctx.lineTo(-24, 0);
-            ctx.lineTo(-8, 24);
-            ctx.closePath();
-            ctx.fill();
-            ctx.stroke();
-
-            // 뿔 입체 능선
-            ctx.fillStyle = '#cfd8dc';
-            ctx.beginPath();
-            ctx.moveTo(34, 0);
-            ctx.lineTo(-8, -24);
-            ctx.lineTo(-4, 0);
-            ctx.closePath();
-            ctx.fill();
-
-            // 사나운 안광 (흙먼지 사이로 번뜩임)
-            ctx.fillStyle = '#ffeb3b';
-            ctx.beginPath();
-            ctx.arc(2, -9, 4, 0, Math.PI * 2);
-            ctx.arc(2, 9, 4, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.fillStyle = '#ff1744';
-            ctx.beginPath();
-            ctx.arc(2, -9, 2, 0, Math.PI * 2);
-            ctx.arc(2, 9, 2, 0, Math.PI * 2);
             ctx.fill();
 
             ctx.restore();
@@ -7693,10 +7659,10 @@
             const fw = isBulba ? 40 : (isScyther ? 40 : (isOnix ? 88 : 32));
             const fh = (isBulba || isPika) ? 40 : ((isScyther || isLucario) ? 48 : (isBlaziken ? 56 : (isOnix ? 112 : 32)));
             const maxCols = isBulba ? 6 : 4;
-            const destW = isBulba ? 96 : (isScyther ? 110 : (isLucario ? 92 : (isBlaziken ? 96 : (isOnix ? 132 : 84))));
-            const destH = isBulba ? 96 : (isPika ? 105 : (isScyther ? 132 : (isLucario ? 130 : (isBlaziken ? 140 : (isOnix ? 168 : 84)))));
+            const destW = isBulba ? 96 : (isScyther ? 110 : (isLucario ? 92 : (isBlaziken ? 96 : (isOnix ? 180 : 84))));
+            const destH = isBulba ? 96 : (isPika ? 105 : (isScyther ? 132 : (isLucario ? 130 : (isBlaziken ? 140 : (isOnix ? 230 : 84)))));
             const destOffX = -destW / 2;
-            let destOffY = isBulba ? -50 : (isPika ? -54 : (isScyther ? -64 : (isLucario ? -62 : (isBlaziken ? -68 : (isOnix ? -95 : -46)))));
+            let destOffY = isBulba ? -50 : (isPika ? -54 : (isScyther ? -64 : (isLucario ? -62 : (isBlaziken ? -68 : (isOnix ? -130 : -46)))));
 
             let angle = this.aimAngle;
             if (angle < 0) angle += Math.PI * 2;
