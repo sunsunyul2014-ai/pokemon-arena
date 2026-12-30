@@ -1652,15 +1652,6 @@
         update() {
             this.x += this.vx;
             this.y += this.vy;
-            for (const gf of groundEffects) {
-                if (gf.isReflectWall && gf.owner !== this.owner && gf.blocksPoint(this.x, this.y)) {
-                    this.isAlive = false;
-                    for (let i = 0; i < 6; i++) {
-                        particles.push(new Particle(this.x, this.y, (Math.random() - 0.5) * 6, (Math.random() - 0.5) * 6, '#80deea', 4, 14, 'spark'));
-                    }
-                    return;
-                }
-            } this.y += this.vy;
             this.rotation += this.rotSpeed;
             this.life--;
             this.size = this.initialSize * (this.life / this.maxLife);
@@ -4082,15 +4073,6 @@
                 this.vy *= 0.6;
                 this.x += this.vx;
             this.y += this.vy;
-            for (const gf of groundEffects) {
-                if (gf.isReflectWall && gf.owner !== this.owner && gf.blocksPoint(this.x, this.y)) {
-                    this.isAlive = false;
-                    for (let i = 0; i < 6; i++) {
-                        particles.push(new Particle(this.x, this.y, (Math.random() - 0.5) * 6, (Math.random() - 0.5) * 6, '#80deea', 4, 14, 'spark'));
-                    }
-                    return;
-                }
-            }
                 this.y += this.vy;
                 return;
             }
@@ -4122,15 +4104,6 @@
 
             this.x += this.vx;
             this.y += this.vy;
-            for (const gf of groundEffects) {
-                if (gf.isReflectWall && gf.owner !== this.owner && gf.blocksPoint(this.x, this.y)) {
-                    this.isAlive = false;
-                    for (let i = 0; i < 6; i++) {
-                        particles.push(new Particle(this.x, this.y, (Math.random() - 0.5) * 6, (Math.random() - 0.5) * 6, '#80deea', 4, 14, 'spark'));
-                    }
-                    return;
-                }
-            }
             this.y += this.vy;
 
             if (this.x < FIELD_MIN_X) this.x = FIELD_MIN_X;
@@ -4520,15 +4493,6 @@
             this.vy = this.burrowVy;
             this.x += this.vx;
             this.y += this.vy;
-            for (const gf of groundEffects) {
-                if (gf.isReflectWall && gf.owner !== this.owner && gf.blocksPoint(this.x, this.y)) {
-                    this.isAlive = false;
-                    for (let i = 0; i < 6; i++) {
-                        particles.push(new Particle(this.x, this.y, (Math.random() - 0.5) * 6, (Math.random() - 0.5) * 6, '#80deea', 4, 14, 'spark'));
-                    }
-                    return;
-                }
-            }
             this.y += this.vy;
 
             // 경기장 벽 경계 체크
@@ -4907,15 +4871,6 @@
             const prevY = this.y;
             this.x += this.vx;
             this.y += this.vy;
-            for (const gf of groundEffects) {
-                if (gf.isReflectWall && gf.owner !== this.owner && gf.blocksPoint(this.x, this.y)) {
-                    this.isAlive = false;
-                    for (let i = 0; i < 6; i++) {
-                        particles.push(new Particle(this.x, this.y, (Math.random() - 0.5) * 6, (Math.random() - 0.5) * 6, '#80deea', 4, 14, 'spark'));
-                    }
-                    return;
-                }
-            }
             this.y += this.vy;
 
             // 경기장 경계 체크
@@ -5282,15 +5237,6 @@
 
             this.x += this.vx;
             this.y += this.vy;
-            for (const gf of groundEffects) {
-                if (gf.isReflectWall && gf.owner !== this.owner && gf.blocksPoint(this.x, this.y)) {
-                    this.isAlive = false;
-                    for (let i = 0; i < 6; i++) {
-                        particles.push(new Particle(this.x, this.y, (Math.random() - 0.5) * 6, (Math.random() - 0.5) * 6, '#80deea', 4, 14, 'spark'));
-                    }
-                    return;
-                }
-            }
             this.y += this.vy;
 
             // 대형 스타디움 이동 가능 경계 체크
