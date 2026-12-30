@@ -1428,8 +1428,8 @@
         pikachu: new Image(),
         scyther: new Image(),
         lucario: new Image(),
-        onix: new Image(),
-        blaziken: new Image()
+        blaziken: new Image(),
+        onix: new Image()
     };
 
     function loadSafeSprite(species, remoteUrl, localUrl) {
@@ -1449,8 +1449,8 @@
     loadSafeSprite('pikachu', 'https://raw.githubusercontent.com/PMDCollab/SpriteCollab/master/sprite/0025/Walk-Anim.png', './pikachu_walk.png');
     loadSafeSprite('scyther', 'https://raw.githubusercontent.com/PMDCollab/SpriteCollab/master/sprite/0123/Walk-Anim.png', './scyther_walk.png');
     loadSafeSprite('lucario', 'https://raw.githubusercontent.com/PMDCollab/SpriteCollab/master/sprite/0448/Walk-Anim.png', './lucario_walk.png');
-    loadSafeSprite('onix', 'https://raw.githubusercontent.com/PMDCollab/SpriteCollab/master/sprite/0095/Walk-Anim.png', './onix_walk.png');
     loadSafeSprite('blaziken', 'https://raw.githubusercontent.com/PMDCollab/SpriteCollab/master/sprite/0257/Walk-Anim.png', './blaziken_walk.png');
+    loadSafeSprite('onix', 'https://raw.githubusercontent.com/PMDCollab/SpriteCollab/master/sprite/0095/Walk-Anim.png');
 
     const arenaContainer = document.getElementById('arena-container');
     const canvas = document.getElementById('gameCanvas');
@@ -4133,7 +4133,7 @@
             this.maxCooldowns = { attack: 0.32, q: 5.5, e: 6.5, r: 8.5, f: 11.0 };
 
             // 체급 분류: 소형(피카츄,파이리,꼬부기,이상해씨), 중형(스라크,루카리오), 대형(롱스톤)
-            this.sizeCategory = (this.species === 'onix') ? 'large' : ((this.species === 'scyther' || this.species === 'lucario' || this.species === 'blaziken') ? 'medium' : 'small');
+            this.sizeCategory = ((this.species === 'scyther' || this.species === 'lucario' || this.species === 'blaziken') ? 'medium' : 'small');
 
             // 롱스톤 전용 스탯 (체절형 거대 바위 뱀, 넉백 무효 슈퍼아머, 체력 2000, 약간 느림)
             if (this.species === 'onix') {
@@ -4928,6 +4928,11 @@
             }
             if (this.headbuttTimer > 0) {
                 this.headbuttTimer--;
+                if (this.species === 'onix') {
+                    this.vx = 0;
+                    this.vy = 0;
+                    return;
+                }
             }
             if (this.invincibleTimer > 0) this.invincibleTimer--;
             if (this.attackMotionTimer > 0) this.attackMotionTimer--;
@@ -6879,7 +6884,7 @@
                     }
 
                     if (hitTarget) {
-                        const isLarge = (hitTarget.sizeCategory === 'large' || hitTarget.species === 'onix');
+                        const isLarge = (hitTarget.sizeCategory === 'large');
                         if (isLarge) {
                             showAlert('⚠️ 롱스톤은 너무 거대하여 조일 수 없습니다!');
                             hitTarget.takeDamage(35, this, false, Math.cos(this.aimAngle) * 8, Math.sin(this.aimAngle) * 8);
@@ -7029,7 +7034,7 @@
             }
 
             // 롱스톤은 "공격에 의한 넉백을 하지 않고" 슈퍼아머 보유
-            const isHeavy = (this.species === 'onix');
+            const isHeavy = false;
             if (isHeavy) {
                 triggerScreenShake(3);
                 this.vx = 0;
@@ -7218,24 +7223,7 @@
                 } else if (dist <= 140 && this.cooldowns.attack <= 0 && Math.random() < 0.16 * sm) {
                     this.useSkill('attack'); // 블레이즈킥 연타
                 }
-} else if (this.species === 'onix') {
-                const oppIsBurrowed = (target.state === 'burrowed');
-                if (oppIsBurrowed && this.cooldowns.e <= 0) {
-                    this.useSkill('e');
-                } else if (dist <= 140 && this.cooldowns.r <= 0 && target.sizeCategory !== 'large' && Math.random() < 0.16 * sm) {
-                    this.useSkill('r');
-                } else if (dist <= 130 && this.cooldowns.attack <= 0 && Math.random() < 0.15 * sm) {
-                    this.useSkill('attack');
-                } else if (dist <= 350 && this.cooldowns.e <= 0 && Math.random() < 0.06 * sm) {
-                    this.useSkill('e');
-                } else if (dist >= 180 && dist <= 700 && this.cooldowns.q <= 0 && Math.random() < 0.05 * sm) {
-                    this.useSkill('q');
-                } else if (dist >= 160 && dist <= 650 && this.cooldowns.f <= 0 && Math.random() < 0.04 * sm) {
-                    this.useSkill('f');
-                } else if (dist <= 150 && this.cooldowns.attack <= 0 && Math.random() < 0.12 * sm) {
-                    this.useSkill('attack');
-                }
-            } else {
+} else {
                 if (dist > 280 && this.cooldowns.r <= 0 && Math.random() < 0.03 * sm) {
                     this.useSkill('r');
                 } else if (dist < 340 && this.cooldowns.f <= 0 && Math.random() < 0.03 * sm) {
@@ -7628,12 +7616,10 @@
         }
 
         draw(ctx) {
-            // [롱스톤 전용 고퀄리티 멀티 세그먼트 암석 뱀 렌더러]
-            if (this.species === 'onix') {
-                this.drawOnixSnake(ctx);
+            if (this.species === 'onix' && this.state === 'burrowed') {
+                this.drawBurrowedOnix(ctx);
                 return;
             }
-
             // [꼬부기 물회오리 / 돌진 시 등껍질 속으로 들어가 회전하는 모션]
             if (this.species === 'squirtle' && (this.state === 'whirlpool' || this.state === 'charging')) {
                 this.drawSquirtleShellSpin(ctx);
@@ -7685,8 +7671,8 @@
             const isPika = (this.species === 'pikachu');
             const isScyther = (this.species === 'scyther');
             const isLucario = (this.species === 'lucario');
-            const isOnix = (this.species === 'onix');
             const isBlaziken = (this.species === 'blaziken');
+            const isOnix = (this.species === 'onix');
 
             // 번치코 뛰어오르기 공중 체공 중에는 지상 본체를 숨김
             if (isBlaziken && this.bounceState === 'airborne') {
@@ -7696,14 +7682,11 @@
 
             const fw = isBulba ? 40 : (isScyther ? 40 : (isOnix ? 88 : 32));
             const fh = (isBulba || isPika) ? 40 : ((isScyther || isLucario) ? 48 : (isBlaziken ? 56 : (isOnix ? 112 : 32)));
-            const maxCols = isBulba ? 6 : (isOnix ? 4 : 4);
-            const destW = isBulba ? 96 : (isScyther ? 110 : (isLucario ? 92 : (isBlaziken ? 96 : (isOnix ? 180 : 84))));
-            const destH = isBulba ? 96 : (isPika ? 105 : (isScyther ? 132 : (isLucario ? 130 : (isBlaziken ? 140 : (isOnix ? 230 : 84)))));
+            const maxCols = isBulba ? 6 : 4;
+            const destW = isBulba ? 96 : (isScyther ? 110 : (isLucario ? 92 : (isBlaziken ? 96 : (isOnix ? 132 : 84))));
+            const destH = isBulba ? 96 : (isPika ? 105 : (isScyther ? 132 : (isLucario ? 130 : (isBlaziken ? 140 : (isOnix ? 168 : 84)))));
             const destOffX = -destW / 2;
-            let destOffY = isBulba ? -50 : (isPika ? -54 : (isScyther ? -64 : (isLucario ? -62 : (isBlaziken ? -68 : (isOnix ? -110 : -46)))));
-            if (isOnix && this.state === 'burrowed') {
-                destOffY += 80;
-            }
+            let destOffY = isBulba ? -50 : (isPika ? -54 : (isScyther ? -64 : (isLucario ? -62 : (isBlaziken ? -68 : (isOnix ? -95 : -46)))));
 
             let angle = this.aimAngle;
             if (angle < 0) angle += Math.PI * 2;
@@ -8152,21 +8135,6 @@
             if (this.boundBy && this.boundBy.isAlive) {
                 drawBindVictimMotion(ctx, this.boundBy, this);
             }
-
-            // 롱스톤 구멍파기 중일 때 지면 흙더미/잠복 홀 렌더링
-            if (this.species === 'onix' && this.state === 'burrowed') {
-                ctx.save();
-                ctx.translate(drawX, drawY + 22);
-                ctx.fillStyle = '#3e2723';
-                ctx.beginPath();
-                ctx.ellipse(0, 0, 52, 22, 0, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.strokeStyle = '#8d6e63';
-                ctx.lineWidth = 4;
-                ctx.stroke();
-                ctx.restore();
-            }
-
             ctx.restore();
         }
 
@@ -8280,33 +8248,6 @@
                     ctx.moveTo(18, -12); ctx.lineTo(28, 16);
                     ctx.stroke();
                 }
-            } else if (this.species === 'onix') {
-                // 롱스톤 거대 바위 뱀 폴백 도트 렌더러
-                ctx.fillStyle = '#78909c';
-                ctx.strokeStyle = '#37474f';
-                ctx.lineWidth = 3;
-                for (let i = 5; i >= 0; i--) {
-                    const r = 24 - i * 2.8;
-                    const offX = -Math.cos(this.aimAngle) * (i * 22);
-                    const offY = -Math.sin(this.aimAngle) * (i * 22) - 10;
-                    ctx.beginPath();
-                    ctx.arc(offX, offY, r, 0, Math.PI * 2);
-                    ctx.fill();
-                    ctx.stroke();
-                }
-                ctx.fillStyle = '#90a4ae';
-                ctx.beginPath();
-                ctx.arc(0, -14, 28, 0, Math.PI * 2);
-                ctx.fill(); ctx.stroke();
-                ctx.beginPath();
-                ctx.moveTo(-10, -32); ctx.lineTo(0, -56); ctx.lineTo(10, -32);
-                ctx.fill(); ctx.stroke();
-                ctx.fillStyle = '#ffffff';
-                ctx.fillRect(-12, -22, 6, 4);
-                ctx.fillRect(6, -22, 6, 4);
-                ctx.fillStyle = '#212121';
-                ctx.fillRect(-10, -21, 3, 3);
-                ctx.fillRect(8, -21, 3, 3);
             }
         }
     }
@@ -8703,7 +8644,7 @@
 
     let p1 = null;
     let p2 = null;
-    const heroList = ['charmander', 'squirtle', 'bulbasaur', 'pikachu', 'scyther', 'lucario', 'onix', 'blaziken'];
+    const heroList = ['charmander', 'squirtle', 'bulbasaur', 'pikachu', 'scyther', 'lucario', 'blaziken'];
     const heroKoreanNames = {
         charmander: '파이리',
         squirtle: '꼬부기',
@@ -8711,7 +8652,6 @@
         pikachu: '피카츄',
         scyther: '스라크',
         lucario: '루카리오',
-        onix: '롱스톤',
         blaziken: '번치코'
     };
     function getPokemonName(species) {
@@ -8789,13 +8729,12 @@
         totalBattles: 0,
         // Q-Table for choosing Pokémon against opponent: Q[myHero][oppHero]
         qSelect: {
-            charmander: { charmander: 50, squirtle: 35, bulbasaur: 70, pikachu: 50, scyther: 50, lucario: 50, onix: 35 },
-            squirtle:   { charmander: 70, squirtle: 50, bulbasaur: 35, pikachu: 50, scyther: 50, lucario: 45, onix: 65 },
-            bulbasaur:  { charmander: 35, squirtle: 70, bulbasaur: 50, pikachu: 55, scyther: 40, lucario: 50, onix: 70 },
-            pikachu:    { charmander: 55, squirtle: 65, bulbasaur: 45, pikachu: 50, scyther: 50, lucario: 50, onix: 25 },
-            scyther:    { charmander: 45, squirtle: 55, bulbasaur: 70, pikachu: 50, scyther: 50, lucario: 48, onix: 40 },
-            lucario:    { charmander: 52, squirtle: 55, bulbasaur: 50, pikachu: 50, scyther: 52, lucario: 50, onix: 65 },
-            onix:       { charmander: 65, squirtle: 35, bulbasaur: 30, pikachu: 75, scyther: 60, lucario: 35, onix: 50 }
+            charmander: { charmander: 50, squirtle: 35, bulbasaur: 70, pikachu: 50, scyther: 50, lucario: 50 },
+            squirtle:   { charmander: 70, squirtle: 50, bulbasaur: 35, pikachu: 50, scyther: 50, lucario: 45 },
+            bulbasaur:  { charmander: 35, squirtle: 70, bulbasaur: 50, pikachu: 55, scyther: 40, lucario: 50 },
+            pikachu:    { charmander: 55, squirtle: 65, bulbasaur: 45, pikachu: 50, scyther: 50, lucario: 50 },
+            scyther:    { charmander: 45, squirtle: 55, bulbasaur: 70, pikachu: 50, scyther: 50, lucario: 48 },
+            lucario:    { charmander: 52, squirtle: 55, bulbasaur: 50, pikachu: 50, scyther: 52, lucario: 50 },
         },
         tactics: {
             charmander: { optimalRange: 420, dodgeChance: 0.65 },
@@ -8804,7 +8743,6 @@
             pikachu:    { optimalRange: 300, dodgeChance: 0.85 },
             scyther:    { optimalRange: 140, dodgeChance: 0.90 },
             lucario:    { optimalRange: 240, dodgeChance: 0.86 },
-            onix:       { optimalRange: 160, dodgeChance: 0.18 }
         },
         stats: {
             charmander: { picks: 0, wins: 0, scoreSum: 0 },
@@ -8813,7 +8751,6 @@
             pikachu:    { picks: 0, wins: 0, scoreSum: 0 },
             scyther:    { picks: 0, wins: 0, scoreSum: 0 },
             lucario:    { picks: 0, wins: 0, scoreSum: 0 },
-            onix:       { picks: 0, wins: 0, scoreSum: 0 }
         },
         initialAvgScore: 0,
         finalAvgScore: 0
@@ -9144,7 +9081,6 @@
             pikachu: '번개 경직 락다운 + 초고속 백만볼트 무빙 샷',
             scyther: '유턴 히트앤런 & 시저크로스 1초 연속 베기',
             lucario: '파동탄 유도 저격 & 본러시 순간이동 5초 강화',
-            onix: '슈퍼아머 넉백 무효 & 구멍파기 급습 & 스톤에지 바위 벽',
             blaziken: '블레이즈킥 연격 & 무릎차기 급습 & 플레어드라이브 돌진'
         };
         const icons = { charmander: '🔥', squirtle: '💧', bulbasaur: '🌿', pikachu: '⚡', scyther: '⚔️', lucario: '🥋', onix: '🪨', blaziken: '🔥' };
@@ -9253,14 +9189,14 @@
         const p1Theme = getSpeciesTheme(p1.species);
         document.getElementById('p1-name').innerText = p1.name;
         document.getElementById('p1-name').style.color = p1Theme;
-        document.getElementById('p1-avatar-img').src = (p1.species === 'onix') ? './onix_icon.png' : ((p1.species === 'blaziken') ? './blaziken_icon.png' : `https://play.pokemonshowdown.com/sprites/dex/${p1.species}.png`);
+        document.getElementById('p1-avatar-img').src = ((p1.species === 'blaziken') ? './blaziken_icon.png' : `https://play.pokemonshowdown.com/sprites/dex/${p1.species}.png`);
 
         // 2P 정보 업데이트 (난이도 뱃지 표시)
         const p2Theme = getSpeciesTheme(p2.species);
         const cfg = DIFFICULTY_SETTINGS[currentDifficulty] || DIFFICULTY_SETTINGS.hell;
         document.getElementById('p2-name').innerText = `${p2.name} (AI) ${cfg.badge}`;
         document.getElementById('p2-name').style.color = (currentDifficulty === 'hell') ? '#ff1744' : p2Theme;
-        document.getElementById('p2-avatar-img').src = (p2.species === 'onix') ? './onix_icon.png' : ((p2.species === 'blaziken') ? './blaziken_icon.png' : `https://play.pokemonshowdown.com/sprites/dex/${p2.species}.png`);
+        document.getElementById('p2-avatar-img').src = ((p2.species === 'blaziken') ? './blaziken_icon.png' : `https://play.pokemonshowdown.com/sprites/dex/${p2.species}.png`);
 
         // 스킬 슬롯 아이콘 & 이름 갱신
         if (p1.species === 'charmander') {
