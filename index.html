@@ -4156,8 +4156,8 @@
                 this.maxHp = 1000;
                 this.hp = this.maxHp;
                 this.radius = 28;
-                this.baseSpeed = 6.2;
-                this.sprintSpeed = 10.2;
+                this.baseSpeed = 7.2;
+                this.sprintSpeed = 11.5;
                 this.maxCooldowns = { attack: 0.28, q: 4.5, e: 8.5, r: 10.0, f: 12.0 };
             }
             this.blazeKickStep = 0;
@@ -4210,8 +4210,8 @@
 
             // 루카리오 전용 스탯 (빠르다) 및 버프 타이머
             if (this.species === 'lucario') {
-                this.baseSpeed = 6.0; // 빠르다! 민첩한 오라 파이터
-                this.sprintSpeed = 9.8;
+                this.baseSpeed = 7.0; // 빠르다! 민첩한 오라 파이터
+                this.sprintSpeed = 11.2;
                 this.maxCooldowns = { attack: 0.22, q: 5.2, e: 6.0, r: 9.0, f: 12.0 };
             }
             this.boneRushBuffTimer = 0; // 5초간 손에 뼈다귀 들려 평타/신속 강화
@@ -6344,7 +6344,7 @@
 
                     const aim = this.aimAngle;
                     const isFinisher = (this.blazeKickStep === 3);
-                    const reach = isFinisher ? 145 : 120;
+                    const reach = isFinisher ? 180 : 155;
                     const dmg = isFinisher ? 55 : 36;
 
                     if (typeof sfx !== 'undefined') {
@@ -6510,7 +6510,7 @@
                     // 평타: 불릿펀치 (빠른 주먹 연격) / 본러시 버프 시: 5초간 손에 뼈다귀가 들려 본러시 강화 평타
                     this.cooldowns.attack = isBuffed ? 0.20 : this.maxCooldowns.attack;
                     const aim = this.aimAngle;
-                    const punchRange = isBuffed ? 185 : 125;
+                    const punchRange = isBuffed ? 225 : 160;
                     const punchAngle = isBuffed ? Math.PI * 0.75 : Math.PI * 0.45;
 
                     if (!isBuffed) {
