@@ -9468,6 +9468,17 @@
             document.getElementById('name-r').innerText = '인파이트';
             document.getElementById('icon-f').innerText = '🔥';
             document.getElementById('name-f').innerText = '플레어드라이브';
+        } else if (p1.species === 'mrmime') {
+            document.getElementById('icon-attack').innerText = '🥄';
+            document.getElementById('name-attack').innerText = '트릭';
+            document.getElementById('icon-q').innerText = '🪞';
+            document.getElementById('name-q').innerText = '리플렉터';
+            document.getElementById('icon-e').innerText = '🎭';
+            document.getElementById('name-e').innerText = p1.copiedESkill ? `흉내:${getPokemonName(p1.copiedESkill)}` : '흉내내기';
+            document.getElementById('icon-r').innerText = '🔮';
+            document.getElementById('name-r').innerText = '사이코키네시스';
+            document.getElementById('icon-f').innerText = '✨';
+            document.getElementById('name-f').innerText = '매지컬샤인';
         }
 
         const btnP1 = document.getElementById('btn-switch-char');
