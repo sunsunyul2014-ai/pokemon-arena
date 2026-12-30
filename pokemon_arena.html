@@ -2487,8 +2487,13 @@
             this.maxDuration = duration;
             this.damage = damage;
             this.hitTargets = new Set();
+            this.delayTimer = 18;
         }
         update(arenaTargets) {
+            if (this.delayTimer > 0) {
+                this.delayTimer--;
+                return;
+            }
             this.duration--;
             const progress = 1 - (this.duration / this.maxDuration);
             const currentR = this.maxRadius * progress;
@@ -6923,16 +6928,21 @@
                     addGroundDecal(targetX, targetY, 65, 'crater');
                     showAlert('🪨 스톤에지 (STONE EDGE)!');
 
-                    const seRadius = 180;
-                    const targets = [opponent, ...scytherClones.filter(c => c.owner !== this && c.isAlive)];
-                    for (const tgt of targets) {
-                        if (!tgt || !tgt.isAlive) continue;
-                        const d = Math.hypot(tgt.x - targetX, tgt.y - targetY);
-                        if (d <= seRadius + tgt.radius) {
-                            const kbAng = Math.atan2(tgt.y - targetY, tgt.x - targetX);
-                            tgt.takeDamage(115, this, true, Math.cos(kbAng) * 16, Math.sin(kbAng) * 16);
+                    setTimeout(() => {
+                        if (!this.isAlive) return;
+                        if (typeof sfx !== 'undefined' && sfx.playRockSmash) sfx.playRockSmash();
+                        triggerScreenShake(12);
+                        const seRadius = 180;
+                        const targets = [opponent, ...scytherClones.filter(c => c.owner !== this && c.isAlive)];
+                        for (const tgt of targets) {
+                            if (!tgt || !tgt.isAlive) continue;
+                            const d = Math.hypot(tgt.x - targetX, tgt.y - targetY);
+                            if (d <= seRadius + tgt.radius) {
+                                const kbAng = Math.atan2(tgt.y - targetY, tgt.x - targetX);
+                                tgt.takeDamage(115, this, true, Math.cos(kbAng) * 16, Math.sin(kbAng) * 16);
+                            }
                         }
-                    }
+                    }, 400);
 
                     for (let i = 0; i < 26; i++) {
                         const a = Math.random() * Math.PI * 2;
