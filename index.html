@@ -1429,7 +1429,8 @@
         scyther: new Image(),
         lucario: new Image(),
         blaziken: new Image(),
-        onix: new Image()
+        onix: new Image(),
+        mrmime: new Image()
     };
 
     function loadSafeSprite(species, remoteUrl, localUrl) {
@@ -1451,6 +1452,7 @@
     loadSafeSprite('lucario', 'https://raw.githubusercontent.com/PMDCollab/SpriteCollab/master/sprite/0448/Walk-Anim.png', './lucario_walk.png');
     loadSafeSprite('blaziken', 'https://raw.githubusercontent.com/PMDCollab/SpriteCollab/master/sprite/0257/Walk-Anim.png', './blaziken_walk.png');
     loadSafeSprite('onix', 'https://raw.githubusercontent.com/PMDCollab/SpriteCollab/master/sprite/0095/Walk-Anim.png');
+    loadSafeSprite('mrmime', 'https://raw.githubusercontent.com/PMDCollab/SpriteCollab/master/sprite/0122/Walk-Anim.png');
 
     const arenaContainer = document.getElementById('arena-container');
     const canvas = document.getElementById('gameCanvas');
@@ -1648,7 +1650,17 @@
             this.rotSpeed = (Math.random() - 0.5) * 0.2;
         }
         update() {
-            this.x += this.vx; this.y += this.vy;
+            this.x += this.vx;
+            this.y += this.vy;
+            for (const gf of groundEffects) {
+                if (gf.isReflectWall && gf.owner !== this.owner && gf.blocksPoint(this.x, this.y)) {
+                    this.isAlive = false;
+                    for (let i = 0; i < 6; i++) {
+                        particles.push(new Particle(this.x, this.y, (Math.random() - 0.5) * 6, (Math.random() - 0.5) * 6, '#80deea', 4, 14, 'spark'));
+                    }
+                    return;
+                }
+            } this.y += this.vy;
             this.rotation += this.rotSpeed;
             this.life--;
             this.size = this.initialSize * (this.life / this.maxLife);
@@ -2304,6 +2316,17 @@
                     ctx.lineTo(Math.cos(a) * d.radius, Math.sin(a) * d.radius);
                     ctx.stroke();
                 }
+            } else if (this.type === 'trick_spoon') {
+                ctx.rotate(this.wobble * 6);
+                ctx.fillStyle = '#cfd8dc';
+                ctx.strokeStyle = '#546e7a';
+                ctx.lineWidth = 2;
+                ctx.fillRect(-14, -2.5, 16, 5);
+                ctx.strokeRect(-14, -2.5, 16, 5);
+                ctx.beginPath();
+                ctx.ellipse(8, 0, 8, 5.5, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
             } else if (d.type === 'skid') {
                 ctx.fillStyle = 'rgba(20, 15, 10, 0.55)';
                 ctx.fillRect(-d.radius, -4, d.radius * 2, 8);
@@ -2333,6 +2356,17 @@
                     ctx.lineTo(Math.cos(a + 0.3) * d.radius * 0.9, Math.sin(a + 0.3) * d.radius * 0.9);
                     ctx.stroke();
                 }
+            } else if (this.type === 'trick_spoon') {
+                ctx.rotate(this.wobble * 6);
+                ctx.fillStyle = '#cfd8dc';
+                ctx.strokeStyle = '#546e7a';
+                ctx.lineWidth = 2;
+                ctx.fillRect(-14, -2.5, 16, 5);
+                ctx.strokeRect(-14, -2.5, 16, 5);
+                ctx.beginPath();
+                ctx.ellipse(8, 0, 8, 5.5, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
             }
 
             ctx.restore();
@@ -2477,6 +2511,53 @@
     }
 
     // [지진 전방위 충격파 - 구멍파기 대상 2배 대미지]
+    class ReflectWall {
+        constructor(x, y, angle, owner, duration = 300, halfLen = 110) {
+            this.isReflectWall = true;
+            this.x = x;
+            this.y = y;
+            this.angle = angle; // 법선 각도
+            this.owner = owner;
+            this.duration = duration;
+            this.maxDuration = duration;
+            this.halfLen = halfLen;
+        }
+        update() {
+            this.duration--;
+        }
+        blocksPoint(px, py) {
+            const perp = this.angle + Math.PI / 2;
+            const dx = px - this.x;
+            const dy = py - this.y;
+            const along = dx * Math.cos(perp) + dy * Math.sin(perp);
+            const dist = Math.abs(dx * Math.cos(this.angle) + dy * Math.sin(this.angle));
+            return Math.abs(along) <= this.halfLen && dist <= 22;
+        }
+        draw(ctx) {
+            const perp = this.angle + Math.PI / 2;
+            const x1 = this.x - Math.cos(perp) * this.halfLen;
+            const y1 = this.y - Math.sin(perp) * this.halfLen;
+            const x2 = this.x + Math.cos(perp) * this.halfLen;
+            const y2 = this.y + Math.sin(perp) * this.halfLen;
+            const alpha = Math.min(1, this.duration / 45);
+            ctx.save();
+            ctx.strokeStyle = `rgba(128, 222, 234, ${0.85 * alpha})`;
+            ctx.lineWidth = 14;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+            ctx.strokeStyle = `rgba(244, 143, 177, ${0.75 * alpha})`;
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+            ctx.restore();
+        }
+    }
+
     class EarthquakeShockwave {
         constructor(x, y, owner, maxRadius = 400, duration = 42, damage = 95) {
             this.x = x;
@@ -2578,6 +2659,17 @@
                     ctx.fill();
                     ctx.stroke();
                 }
+            } else if (this.type === 'trick_spoon') {
+                ctx.rotate(this.wobble * 6);
+                ctx.fillStyle = '#cfd8dc';
+                ctx.strokeStyle = '#546e7a';
+                ctx.lineWidth = 2;
+                ctx.fillRect(-14, -2.5, 16, 5);
+                ctx.strokeRect(-14, -2.5, 16, 5);
+                ctx.beginPath();
+                ctx.ellipse(8, 0, 8, 5.5, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
             }
             if (Math.random() < 0.6) {
                 ctx.strokeStyle = '#ffd700';
@@ -2999,7 +3091,7 @@
                 particles.push(new Particle(this.x, this.y, (Math.random() - 0.5) * 3, (Math.random() - 0.5) * 3, Math.random() < 0.5 ? '#00e5ff' : '#ffffff', Math.random() * 8 + 3, 16, 'spark'));
             }
 
-            if (this.type === 'aura_sphere') {
+            if (this.type === 'aura_sphere' || (this.type === 'trick_spoon' && this.homing)) {
                 // 루카리오 Q: 파동탄 (약간 유도가 되는 범위 구체)
                 if (Math.random() < 0.8) {
                     particles.push(new Particle(this.x, this.y, (Math.random() - 0.5) * 2, (Math.random() - 0.5) * 2, Math.random() < 0.6 ? '#2979ff' : '#00e5ff', Math.random() * 6 + 3, 14, 'spark'));
@@ -3243,6 +3335,16 @@
             }
 
             this.x += this.vx;
+            this.y += this.vy;
+            for (const gf of groundEffects) {
+                if (gf.isReflectWall && gf.owner !== this.owner && gf.blocksPoint(this.x, this.y)) {
+                    this.isAlive = false;
+                    for (let i = 0; i < 6; i++) {
+                        particles.push(new Particle(this.x, this.y, (Math.random() - 0.5) * 6, (Math.random() - 0.5) * 6, '#80deea', 4, 14, 'spark'));
+                    }
+                    return;
+                }
+            }
             this.y += this.vy;
 
             // 대형 월드 스타디움 방벽 외곽 소멸 체크
@@ -3619,6 +3721,17 @@
                     }
                     ctx.stroke();
                 }
+            } else if (this.type === 'trick_spoon') {
+                ctx.rotate(this.wobble * 6);
+                ctx.fillStyle = '#cfd8dc';
+                ctx.strokeStyle = '#546e7a';
+                ctx.lineWidth = 2;
+                ctx.fillRect(-14, -2.5, 16, 5);
+                ctx.strokeRect(-14, -2.5, 16, 5);
+                ctx.beginPath();
+                ctx.ellipse(8, 0, 8, 5.5, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
 
                 ctx.strokeStyle = '#00e5ff';
                 ctx.lineWidth = 1.8;
@@ -3629,6 +3742,17 @@
                     ctx.lineTo(Math.cos(a) * this.radius, Math.sin(a) * this.radius);
                     ctx.stroke();
                 }
+            } else if (this.type === 'trick_spoon') {
+                ctx.rotate(this.wobble * 6);
+                ctx.fillStyle = '#cfd8dc';
+                ctx.strokeStyle = '#546e7a';
+                ctx.lineWidth = 2;
+                ctx.fillRect(-14, -2.5, 16, 5);
+                ctx.strokeRect(-14, -2.5, 16, 5);
+                ctx.beginPath();
+                ctx.ellipse(8, 0, 8, 5.5, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
 
             } else if (this.type === 'thunder_slow_orb' || this.type === 'thunder_orb') {
                 // 피카츄 F스킬 '번개' 리메이크 디자인:
@@ -3769,6 +3893,17 @@
                     ctx.lineTo(Math.cos(arcAngle + 0.5) * r2, Math.sin(arcAngle + 0.5) * r2);
                     ctx.stroke();
                 }
+            } else if (this.type === 'trick_spoon') {
+                ctx.rotate(this.wobble * 6);
+                ctx.fillStyle = '#cfd8dc';
+                ctx.strokeStyle = '#546e7a';
+                ctx.lineWidth = 2;
+                ctx.fillRect(-14, -2.5, 16, 5);
+                ctx.strokeRect(-14, -2.5, 16, 5);
+                ctx.beginPath();
+                ctx.ellipse(8, 0, 8, 5.5, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
             } else if (this.type === 'air_cutter') {
                 // 에어커터 (바람의 칼날 초승달 투사체)
                 ctx.globalCompositeOperation = 'lighter';
@@ -3827,6 +3962,17 @@
                     ctx.ellipse(0, 0, this.radius * 1.35, this.radius * 0.45, rot, 0, Math.PI * 2);
                     ctx.stroke();
                 }
+            } else if (this.type === 'trick_spoon') {
+                ctx.rotate(this.wobble * 6);
+                ctx.fillStyle = '#cfd8dc';
+                ctx.strokeStyle = '#546e7a';
+                ctx.lineWidth = 2;
+                ctx.fillRect(-14, -2.5, 16, 5);
+                ctx.strokeRect(-14, -2.5, 16, 5);
+                ctx.beginPath();
+                ctx.ellipse(8, 0, 8, 5.5, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
 
             } else if (this.type === 'bone_boomerang') {
                 // 루카리오 R: 뼈다귀 부메랑 (Bone Boomerang)
@@ -3935,6 +4081,18 @@
             this.aimAngle = 0;
             this.facingLeft = false;
             this.walkFrame = 0;
+            // 마임맨 전용 스탯
+            if (this.species === 'mrmime') {
+                this.sizeCategory = 'medium';
+                this.maxHp = 950;
+                this.hp = this.maxHp;
+                this.radius = 27;
+                this.baseSpeed = 5.6;
+                this.sprintSpeed = 9.0;
+                this.maxCooldowns = { attack: 0.28, q: 7.0, e: 8.0, r: 9.5, f: 11.0 };
+            }
+            this.copiedESkill = null;
+            this.trickHomingTimer = 0;
             this.animTick = 0;
             this.attackCooldown = Math.random() * 0.4 + 0.15; // "분신은 스킬은 안쓰고 평타만 쓰고"
             this.speed = 5.5;
@@ -3983,6 +4141,16 @@
                 this.vx *= 0.6;
                 this.vy *= 0.6;
                 this.x += this.vx;
+            this.y += this.vy;
+            for (const gf of groundEffects) {
+                if (gf.isReflectWall && gf.owner !== this.owner && gf.blocksPoint(this.x, this.y)) {
+                    this.isAlive = false;
+                    for (let i = 0; i < 6; i++) {
+                        particles.push(new Particle(this.x, this.y, (Math.random() - 0.5) * 6, (Math.random() - 0.5) * 6, '#80deea', 4, 14, 'spark'));
+                    }
+                    return;
+                }
+            }
                 this.y += this.vy;
                 return;
             }
@@ -4013,6 +4181,16 @@
             }
 
             this.x += this.vx;
+            this.y += this.vy;
+            for (const gf of groundEffects) {
+                if (gf.isReflectWall && gf.owner !== this.owner && gf.blocksPoint(this.x, this.y)) {
+                    this.isAlive = false;
+                    for (let i = 0; i < 6; i++) {
+                        particles.push(new Particle(this.x, this.y, (Math.random() - 0.5) * 6, (Math.random() - 0.5) * 6, '#80deea', 4, 14, 'spark'));
+                    }
+                    return;
+                }
+            }
             this.y += this.vy;
 
             if (this.x < FIELD_MIN_X) this.x = FIELD_MIN_X;
@@ -4219,6 +4397,18 @@
             this.boneRushAnchor = null; // 바닥에 박힌 뼈다귀 {x, y, life, maxLife}
             this.boneBoomerangQueue = []; // 뼈다귀 부메랑 10개 순차 발사 큐
 
+            // 마임맨 전용 스탯
+            if (this.species === 'mrmime') {
+                this.sizeCategory = 'medium';
+                this.maxHp = 950;
+                this.hp = this.maxHp;
+                this.radius = 27;
+                this.baseSpeed = 5.6;
+                this.sprintSpeed = 9.0;
+                this.maxCooldowns = { attack: 0.28, q: 7.0, e: 8.0, r: 9.5, f: 11.0 };
+            }
+            this.copiedESkill = null;
+            this.trickHomingTimer = 0;
             this.animTick = 0;
             this.walkFrame = 0;
             this.aiFocusTarget = null;
@@ -4389,6 +4579,16 @@
             this.vx = this.burrowVx;
             this.vy = this.burrowVy;
             this.x += this.vx;
+            this.y += this.vy;
+            for (const gf of groundEffects) {
+                if (gf.isReflectWall && gf.owner !== this.owner && gf.blocksPoint(this.x, this.y)) {
+                    this.isAlive = false;
+                    for (let i = 0; i < 6; i++) {
+                        particles.push(new Particle(this.x, this.y, (Math.random() - 0.5) * 6, (Math.random() - 0.5) * 6, '#80deea', 4, 14, 'spark'));
+                    }
+                    return;
+                }
+            }
             this.y += this.vy;
 
             // 경기장 벽 경계 체크
@@ -4767,6 +4967,16 @@
             const prevY = this.y;
             this.x += this.vx;
             this.y += this.vy;
+            for (const gf of groundEffects) {
+                if (gf.isReflectWall && gf.owner !== this.owner && gf.blocksPoint(this.x, this.y)) {
+                    this.isAlive = false;
+                    for (let i = 0; i < 6; i++) {
+                        particles.push(new Particle(this.x, this.y, (Math.random() - 0.5) * 6, (Math.random() - 0.5) * 6, '#80deea', 4, 14, 'spark'));
+                    }
+                    return;
+                }
+            }
+            this.y += this.vy;
 
             // 경기장 경계 체크
             if (this.x < FIELD_MIN_X) { this.x = FIELD_MIN_X; this.flareBlitzTimer = 0; }
@@ -4940,6 +5150,7 @@
                     return;
                 }
             }
+            if (this.trickHomingTimer > 0) this.trickHomingTimer--;
             if (this.invincibleTimer > 0) this.invincibleTimer--;
             if (this.attackMotionTimer > 0) this.attackMotionTimer--;
 
@@ -5130,6 +5341,16 @@
             }
 
             this.x += this.vx;
+            this.y += this.vy;
+            for (const gf of groundEffects) {
+                if (gf.isReflectWall && gf.owner !== this.owner && gf.blocksPoint(this.x, this.y)) {
+                    this.isAlive = false;
+                    for (let i = 0; i < 6; i++) {
+                        particles.push(new Particle(this.x, this.y, (Math.random() - 0.5) * 6, (Math.random() - 0.5) * 6, '#80deea', 4, 14, 'spark'));
+                    }
+                    return;
+                }
+            }
             this.y += this.vy;
 
             // 대형 스타디움 이동 가능 경계 체크
@@ -6982,6 +7203,104 @@
                         }, 100 + i * 60);
                     }
                 }
+            } else if (this.species === 'mrmime') {
+                if (slot === 'attack') {
+                    // 평타: 트릭 (숟가락 투척 - 낮은 딜, 긴 사거리 & 넓은 판정, 매지컬샤인 적중 시 유도)
+                    this.cooldowns.attack = this.maxCooldowns.attack;
+                    this.attackMotionTimer = 10;
+                    const aim = this.aimAngle;
+                    projectiles.push(new Projectile({
+                        x: this.x + Math.cos(aim) * 28,
+                        y: this.y + Math.sin(aim) * 28,
+                        vx: Math.cos(aim) * 14,
+                        vy: Math.sin(aim) * 14,
+                        aimAngle: aim,
+                        owner: this,
+                        type: 'trick_spoon',
+                        damage: 25,
+                        radius: 18,
+                        maxDist: 650,
+                        homing: (this.trickHomingTimer > 0)
+                    }));
+                } else if (slot === 'q') {
+                    // Q: 리플렉터 (앞에 넓은 유리벽 설치, 적 공격 차단, 자기 공격 통과)
+                    this.cooldowns.q = this.maxCooldowns.q;
+                    this.attackMotionTimer = 12;
+                    const wallX = this.x + Math.cos(this.aimAngle) * 95;
+                    const wallY = this.y + Math.sin(this.aimAngle) * 95;
+                    groundEffects.push(new ReflectWall(wallX, wallY, this.aimAngle, this, 300, 110));
+                    showAlert('🪞 리플렉터! (유리벽 설치)');
+                } else if (slot === 'e') {
+                    // E: 흉내내기 (적의 E 기술을 복사하고, 이후 계속 복사한 기술 사용)
+                    if (this.copiedESkill && this.copiedESkill !== 'mrmime') {
+                        const origSpecies = this.species;
+                        this.species = this.copiedESkill;
+                        this.useSkill('e', opponent);
+                        this.species = origSpecies;
+                    } else if (opponent && opponent.species !== 'mrmime') {
+                        this.copiedESkill = opponent.species;
+                        this.cooldowns.e = 0.5;
+                        showAlert(`🎭 흉내내기! [${getPokemonName(this.copiedESkill)}]의 E 스킬 복사 완료!`);
+                    } else {
+                        this.cooldowns.e = 1.0;
+                        showAlert('🎭 복사할 상대 스킬이 없습니다!');
+                    }
+                } else if (slot === 'r') {
+                    // R: 사이코키네시스 (주변 모든 적 속박 후 위로 띄우고 내려찍기)
+                    this.cooldowns.r = this.maxCooldowns.r;
+                    this.attackMotionTimer = 18;
+                    const psyRadius = 260;
+                    const targets = [opponent, ...scytherClones.filter(c => c.owner !== this && c.isAlive)];
+                    const caught = [];
+                    for (const tgt of targets) {
+                        if (!tgt || !tgt.isAlive) continue;
+                        if (Math.hypot(tgt.x - this.x, tgt.y - this.y) <= psyRadius + tgt.radius) {
+                            tgt.applyStun(30);
+                            tgt.y -= 40;
+                            caught.push(tgt);
+                        }
+                    }
+                    showAlert('🔮 사이코키네시스! (염동력 속박 & 내려찍기)');
+                    setTimeout(() => {
+                        for (const tgt of caught) {
+                            if (!tgt || !tgt.isAlive) continue;
+                            tgt.y += 40;
+                            tgt.takeDamage(105, this, true, 0, 0);
+                            addGroundDecal(tgt.x, tgt.y, 48, 'crater');
+                        }
+                        triggerScreenShake(10);
+                    }, 400);
+                } else if (slot === 'f') {
+                    // F: 매지컬샤인 (전방 100도 광역 밀치기 + 몇 초간 트릭에 파동탄급 유도 부여)
+                    this.cooldowns.f = this.maxCooldowns.f;
+                    this.attackMotionTimer = 16;
+                    this.trickHomingTimer = 360; // 6초간 트릭 유도 활성화
+                    const coneRange = 360;
+                    const halfCone = (50 * Math.PI) / 180; // 전방 100도 (±50도)
+                    const targets = [opponent, ...scytherClones.filter(c => c.owner !== this && c.isAlive)];
+                    for (const tgt of targets) {
+                        if (!tgt || !tgt.isAlive) continue;
+                        const dx = tgt.x - this.x;
+                        const dy = tgt.y - this.y;
+                        const dist = Math.hypot(dx, dy);
+                        if (dist <= coneRange + tgt.radius) {
+                            let diff = Math.atan2(dy, dx) - this.aimAngle;
+                            while (diff < -Math.PI) diff += Math.PI * 2;
+                            while (diff > Math.PI) diff -= Math.PI * 2;
+                            if (Math.abs(diff) <= halfCone) {
+                                const kbAng = Math.atan2(dy, dx);
+                                tgt.takeDamage(85, this, true, Math.cos(kbAng) * 20, Math.sin(kbAng) * 20);
+                            }
+                        }
+                    }
+                    for (let i = 0; i < 28; i++) {
+                        const a = this.aimAngle + (Math.random() - 0.5) * (halfCone * 2);
+                        const spd = Math.random() * 10 + 6;
+                        particles.push(new Particle(this.x, this.y, Math.cos(a) * spd, Math.sin(a) * spd, '#f48fb1', Math.random() * 8 + 4, 22, 'spark'));
+                    }
+                    triggerScreenShake(9);
+                    showAlert('✨ 매지컬샤인! (6초간 트릭 유도 강화!)');
+                }
             }
         }
 
@@ -7587,6 +7906,17 @@
                     ctx.lineTo(Math.cos(a + 0.5) * 44, Math.sin(a + 0.5) * 44);
                     ctx.stroke();
                 }
+            } else if (this.type === 'trick_spoon') {
+                ctx.rotate(this.wobble * 6);
+                ctx.fillStyle = '#cfd8dc';
+                ctx.strokeStyle = '#546e7a';
+                ctx.lineWidth = 2;
+                ctx.fillRect(-14, -2.5, 16, 5);
+                ctx.strokeRect(-14, -2.5, 16, 5);
+                ctx.beginPath();
+                ctx.ellipse(8, 0, 8, 5.5, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
             }
 
             ctx.restore();
@@ -7650,6 +7980,7 @@
             const isLucario = (this.species === 'lucario');
             const isBlaziken = (this.species === 'blaziken');
             const isOnix = (this.species === 'onix');
+            const isMrMime = (this.species === 'mrmime');
 
             // 번치코 뛰어오르기 공중 체공 중에는 지상 본체를 숨김
             if (isBlaziken && this.bounceState === 'airborne') {
@@ -7658,12 +7989,12 @@
             }
 
             const fw = isBulba ? 40 : (isScyther ? 40 : (isOnix ? 88 : 32));
-            const fh = (isBulba || isPika) ? 40 : ((isScyther || isLucario) ? 48 : (isBlaziken ? 56 : (isOnix ? 112 : 32)));
+            const fh = (isBulba || isPika) ? 40 : ((isScyther || isLucario || isMrMime) ? 48 : (isBlaziken ? 56 : (isOnix ? 112 : 32)));
             const maxCols = isBulba ? 6 : 4;
-            const destW = isBulba ? 96 : (isScyther ? 110 : (isLucario ? 92 : (isBlaziken ? 96 : (isOnix ? 180 : 84))));
-            const destH = isBulba ? 96 : (isPika ? 105 : (isScyther ? 132 : (isLucario ? 130 : (isBlaziken ? 140 : (isOnix ? 230 : 84)))));
+            const destW = isBulba ? 96 : (isScyther ? 110 : (isLucario ? 92 : (isBlaziken ? 96 : (isOnix ? 180 : (isMrMime ? 88 : 84)))));
+            const destH = isBulba ? 96 : (isPika ? 105 : (isScyther ? 132 : (isLucario ? 130 : (isBlaziken ? 140 : (isOnix ? 230 : (isMrMime ? 128 : 84))))));
             const destOffX = -destW / 2;
-            let destOffY = isBulba ? -50 : (isPika ? -54 : (isScyther ? -64 : (isLucario ? -62 : (isBlaziken ? -68 : (isOnix ? -105 : -46)))));
+            let destOffY = isBulba ? -50 : (isPika ? -54 : (isScyther ? -64 : (isLucario ? -62 : (isBlaziken ? -68 : (isOnix ? -105 : (isMrMime ? -64 : -46))))));
 
             let angle = this.aimAngle;
             if (angle < 0) angle += Math.PI * 2;
@@ -7996,6 +8327,17 @@
                     ctx.lineTo(fistDistance + 18, fistSpread);
                     ctx.stroke();
                 }
+            } else if (this.type === 'trick_spoon') {
+                ctx.rotate(this.wobble * 6);
+                ctx.fillStyle = '#cfd8dc';
+                ctx.strokeStyle = '#546e7a';
+                ctx.lineWidth = 2;
+                ctx.fillRect(-14, -2.5, 16, 5);
+                ctx.strokeRect(-14, -2.5, 16, 5);
+                ctx.beginPath();
+                ctx.ellipse(8, 0, 8, 5.5, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
                 ctx.restore();
             } else {
                 ctx.save();
@@ -8225,6 +8567,17 @@
                     ctx.moveTo(18, -12); ctx.lineTo(28, 16);
                     ctx.stroke();
                 }
+            } else if (this.type === 'trick_spoon') {
+                ctx.rotate(this.wobble * 6);
+                ctx.fillStyle = '#cfd8dc';
+                ctx.strokeStyle = '#546e7a';
+                ctx.lineWidth = 2;
+                ctx.fillRect(-14, -2.5, 16, 5);
+                ctx.strokeRect(-14, -2.5, 16, 5);
+                ctx.beginPath();
+                ctx.ellipse(8, 0, 8, 5.5, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
             }
         }
     }
@@ -8621,7 +8974,7 @@
 
     let p1 = null;
     let p2 = null;
-    const heroList = ['charmander', 'squirtle', 'bulbasaur', 'pikachu', 'scyther', 'lucario', 'blaziken', 'onix'];
+    const heroList = ['charmander', 'squirtle', 'bulbasaur', 'pikachu', 'scyther', 'lucario', 'blaziken', 'onix', 'mrmime'];
     const heroKoreanNames = {
         charmander: '파이리',
         squirtle: '꼬부기',
@@ -8630,7 +8983,8 @@
         scyther: '스라크',
         lucario: '루카리오',
         blaziken: '번치코',
-        onix: '롱스톤'
+        onix: '롱스톤',
+        mrmime: '마임맨'
     };
     function getPokemonName(species) {
         return heroKoreanNames[species] || species;
