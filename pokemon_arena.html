@@ -7296,8 +7296,8 @@
             // 1. 꼬리부터 머리까지 연결되는 불룩하게 솟아오른 거대한 흙더미(Raised Earth Mound) 융기 궤적
             for (let i = this.segments.length - 1; i >= 1; i--) {
                 const seg = this.segments[i];
-                const rW = seg.radius * 1.35;
-                const rH = seg.radius * 0.85;
+                const rW = seg.radius * 1.75;
+                const rH = seg.radius * 1.15;
 
                 // (1) 지면 그림자
                 ctx.fillStyle = 'rgba(38, 24, 18, 0.45)';
@@ -7321,7 +7321,7 @@
                 ctx.fill();
 
                 // (4) 솟아오른 지면 능선 크랙 & 하이라이트
-                ctx.strokeStyle = '#a1887f';
+                ctx.strokeStyle = '#8d6e63';
                 ctx.lineWidth = 2.2;
                 ctx.beginPath();
                 ctx.moveTo(seg.x - Math.cos(seg.angle) * (rW * 0.6), seg.y - Math.sin(seg.angle) * (rW * 0.6) - 4);
@@ -7347,7 +7347,7 @@
             ctx.strokeStyle = '#271c19';
             ctx.lineWidth = 4;
             ctx.beginPath();
-            ctx.ellipse(0, 0, 50, 32, 0, 0, Math.PI * 2);
+            ctx.ellipse(0, 0, 70, 46, 0, 0, Math.PI * 2);
             ctx.fill();
             ctx.stroke();
 
